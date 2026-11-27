@@ -1,6 +1,8 @@
 package com.example.crs.controller; // <-- Make sure this matches your controller package!
 
 import com.example.crs.model.Student; // <-- Make sure this matches your Student model package!
+import com.example.crs.model.StudentLoginRequest;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,38 +26,45 @@ public class StudentController {
 
     // Task 3: Refactored Login Endpoint
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> loginRequest) {
-        String studentId = loginRequest.get("studentId");
-        String password = loginRequest.get("password");
+    public ResponseEntity<?> login(@RequestBody StudentLoginRequest loginRequest) {
+        String userId = loginRequest.getUserId();
+        String password = loginRequest.getPassword();
+        String role = loginRequest.getRole(); // "STUDENT" or "FACULTY"
+        Map<String, Object> response = new HashMap<>();
 
-        // 1. Verify the input student ID and password are not empty
-        if (studentId == null || studentId.trim().isEmpty() ||
+        if (userId == null || userId.trim().isEmpty() ||
             password == null || password.trim().isEmpty()) {
-            
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "Student ID and Password cannot be empty.");
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+            response.put("status", "error");
+            response.put("message", "User ID and Password cannot be empty.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
 
-        // 2. Check the student existence in the dynamic map
-        Student student = studentDatabase.get(studentId);
+        // 1. Faculty login (hardcoded test account)
+        if ("FACULTY".equals(role)) {
+            if ("faculty1".equals(userId) && "123".equals(password)) {
+                response.put("status", "success");
+                response.put("userId", userId);
+                response.put("role", "FACULTY");
+                return ResponseEntity.ok(response);
+            } else {
+                response.put("status", "error");
+                response.put("message", "Invalid Faculty credentials.");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+        }
 
-        // 3. Validate the login info
+        // 2. Student login (userId = student ID)
+        Student student = studentDatabase.get(userId);
         if (student != null && student.getPassword().equals(password)) {
-            // Success, assemble the data back to Vue
-            Map<String, Object> response = new HashMap<>();
-            response.put("id", student.getStudentId());
+            response.put("status", "success");
+            response.put("userId", student.getStudentId());
             response.put("name", student.getName());
-            
-            // Send 200 OK along with student info
+            response.put("role", "STUDENT");
             return ResponseEntity.ok(response);
         } else {
-            // Login fail
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "Invalid Student ID or Password");
-            
-            // Send 401 Unauthorized
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+            response.put("status", "error");
+            response.put("message", "Invalid Student ID or Password");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
 

@@ -32,4 +32,9 @@ public class CourseController {
         	return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+    @PostMapping("/courses")
+    public ResponseEntity<Course> addCourse(@RequestBody Course newCourse) {
+        Course savedCourse = courseRepository.save(new Course(newCourse.getCode(), newCourse.getTitle()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedCourse);
+    }
 }

@@ -6,13 +6,32 @@
       <h4>Login</h4>
       <form @submit.prevent="login">
         <div>
-          <label for="studentId">Student ID: </label>
-          <input type="text" id="studentId" v-model="studentLoginRequest.studentId"/>
+          <label for="userId">User ID: </label>
+          <input type="text" id="userId" v-model="studentLoginRequest.userId"/>
         </div>
         <div>
           <label for="password">Password: </label>
           <input type="password" id="password" v-model="studentLoginRequest.password"/>
-        </div>        
+        </div>  
+        <div style="margin: 10px 0;">
+	<label style="margin-right: 15px;">
+		<input 
+	                	  type="radio" 
+			  name="role" 
+			  value="STUDENT" 
+			  v-model="studentLoginRequest.role" 
+		/> Student
+	</label>
+	<label>
+		<input 
+			  type="radio" 
+			  name="role" 
+			  value="FACULTY" 
+			  v-model="studentLoginRequest.role" 
+		/> Faculty
+	</label>
+</div>
+      
         <!-- Button group to place buttons side-by-side -->
         <div class="button-group">
           <button type="submit">Login</button>
@@ -63,8 +82,9 @@ export default {
   data() {
     return {
       studentLoginRequest: {
-        studentId: "",
-        password: ""
+        userId: "",
+        password: "",
+        role: "STUDENT"
       },
       message: "",
       // NEW: State for controlling the modal visibility
@@ -79,24 +99,36 @@ export default {
     };
   },
   methods: {
-    login() {
+      login() {
       LoginService.login(this.studentLoginRequest)
         .then(response => {
-          var student = response.data;
-          console.log(student);
-          localStorage.setItem("sid", student.id);
-          this.message = ""; // Clear any previous error messages
-          alert("success!");
-          // Redirect to the HelloWorld landing page
-          this.$router.push('/helloworld');
-        })
+          console.log("1. Raw response:", response);
+          const resData = response.data || {}; //  
+
+          if (!resData || (typeof resData === 'object' && Object.keys(resData).length === 0)) {
+            this.message = "Backend returned 200 OK, but response body is empty!";
+            return;
+          }
+		  
+         const currentRole = resData.role || this.studentLoginRequest.role;
+          const currentUserId = resData.userId || this.studentLoginRequest.userId;
+          localStorage.setItem('userId', currentUserId);
+          localStorage.setItem('userRole', currentRole);
+          alert("Login success! Role: " + currentRole);
+         if (currentRole === 'FACULTY') {
+            this.$router.push('/faculty');
+          } else {
+            this.$router.push('/helloWorld');
+          }        
+})
         .catch(e => {
-          this.studentLoginRequest.studentId = "";
+          this.studentLoginRequest.userId = "";
           this.studentLoginRequest.password = "";
           this.message = e.response?.data?.message || "Login failed, check internet or credential";
           console.error(e);
         });
     },
+
     // NEW: Open the registration form modal
     openCreateModal() {
       this.showModal = true;
@@ -104,23 +136,23 @@ export default {
       // NEW METHOD: Remove account based on studentId and password authentication
     removeAccount() {
       // Basic validation check before sending request
-      if (!this.studentLoginRequest.studentId) {
+      if (!this.studentLoginRequest.userId) {
         alert("Please enter a Student ID to remove.");
         return;
       }
       // Optional double-check confirmation for safety
-      if (!confirm(`Are you sure you want to remove account: ${this.studentLoginRequest.studentId}?`)) {
+      if (!confirm(`Are you sure you want to remove account: ${this.studentLoginRequest.userId}?`)) {
         return;
       }
-      console.log("Removing student account:", this.studentLoginRequest.studentId);     
+      console.log("Removing student account:", this.studentLoginRequest.userId);     
       // Depending on your API interface, you can pass either just ID, or both ID & password for verification
       LoginService.remove(this.studentLoginRequest)
         .then(response => {
           let successMsg = response.data?.message || "Account removed successfully!";
           alert(successMsg);
-          console.log(`${successMsg} for ID: ${this.studentLoginRequest.studentId}, Name: ${response.data.name}, Email: ${response.data.email}`);
+          console.log(`${successMsg} for ID: ${this.studentLoginRequest.userId}, Name: ${response.data.name}, Email: ${response.data.email}`);
           // Clear inputs on success
-          this.studentLoginRequest.studentId = "";
+          this.studentLoginRequest.userId = "";
           this.studentLoginRequest.password = "";
           this.message = "";
         })

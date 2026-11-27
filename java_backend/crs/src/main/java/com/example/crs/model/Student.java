@@ -1,5 +1,6 @@
 package com.example.crs.model; // <-- Make sure this matches your project's model package!
 
+
 public class Student {
     private String studentId;
     private String password;
