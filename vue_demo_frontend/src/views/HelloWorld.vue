@@ -10,6 +10,7 @@
       <button @click="fetchCourses" class="btn" :disabled="loading">
         {{ loading ? 'Loading...' : 'Load Courses' }}
       </button>
+      <button @click="goToEnrollment" class="btn btn-primary">My Enrollments</button>
     </div>
 
     <!-- Improvement (a): heading only shows after the button is clicked -->
@@ -65,6 +66,12 @@ const goBack = () => {
   localStorage.clear()
   router.push('/')
 }
+
+// Go to the enrollment page (userId is already saved in localStorage at login)
+const goToEnrollment = () => {
+  router.push('/enrollment')
+}
+
 
 // Open the backend course API in a new tab
 const openCourseApi = () => {
