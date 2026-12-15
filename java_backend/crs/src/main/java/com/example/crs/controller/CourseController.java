@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import com.example.crs.model.Course;
 import com.example.crs.model.CourseRepository;
 
+
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api")
@@ -37,4 +38,7 @@ public class CourseController {
         Course savedCourse = courseRepository.save(new Course(newCourse.getCode(), newCourse.getTitle()));
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCourse);
     }
+    
+    
+
 }
